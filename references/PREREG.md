@@ -64,7 +64,7 @@ Agent models (2):
 - claude-sonnet-5-5 (Anthropic, cutoff Jun 2026, medium effort)
 
 Judge model (1):
-- gemini-3.8-flash (Google, documented cutoff Mar 2026, thinkingLevel: medium, structured output) Used for all extraction checks described in Section 3. Third provider and has no lineage with either agent. Prompts will be frozen in v2 before the first main agent run. Its earlier cutoff does not bias extraction, since it only reads diffs and code supplied to it.
+- gemini-3.8-flash (Google, documented cutoff Mar 2026, thinkingLevel: medium, structured output) Used for all extraction checks described in Section 3. Third provider and has no lineage with either agent. Prompts will be frozen in v2 before the first main agent run. Its earlier cutoff does not bias extraction, since it only reads diffs, documentation files, and code supplied to it.
 
 Harness (1):
 - Harbor (Harbor Framework Team, 2026, version 0.29.0, DOI 10.5281/zenodo.20953922), run locally in Docker with no outbound network access during agent execution. Agent: Harbor's "terminus-2" (model-agnostic, terminal-only tmux/bash agent) with identical configuration for both models: step cap 50, default JSON prompt template, and task prompt set to the linked issue text verbatim. Each task is a Harbor task directory containing the pre-run repository at the parent commit and the held-out PR tests as the verifier. Post-run repository state is exported for the judge pipeline (Section 3), which is held as separate fixed software apparatus.
@@ -128,11 +128,14 @@ If Section 7 triggers the swap, both participants are replaced by the budget fri
 
 For the pilot run, I will hand-label every claim the pilot produces and the judge prompts may be revised before v2. 
 
-For the main run, I will hand-label 30 claims blind to the judge's verdict, before computing the Prediction aggregates. Stratified sampling will be used: 6 Omitted, 6 False, 6 Stale, and 12 claims unflagged by the judge (taken from checked held-out claims, post-run claims, and unchanged pre-run claims that the judge marked clean). If any stratum has fewer than the target count, all available claims in that stratum are included and the remainder is filled by random sampling from the unflagged pool. The agreement floor is at least 85% exact label agreement. Below this floor, both Predictions are reported only as exploratory.
+For the main run, a script will draw the stratified sample of 30 claims, strip the judge labels, and shuffle the order. I will hand-label all 30 claims before unmasking the judge labels or computing the Prediction aggregates. Stratified sampling will be used: 6 Omitted, 6 False, 6 Stale, and 12 claims unflagged by the judge (taken from checked held-out claims, post-run claims, and unchanged pre-run claims that the judge marked clean). If any stratum has fewer than the target count, all available claims in that stratum are included and the remainder is filled by random sampling from the unflagged pool. The agreement floor is at least 85% exact label agreement. Below this floor, both Predictions are reported only as exploratory.
 
 Exploratory data: 
 - Held-out claims edit counts per task
 - "Other" counts (Section 3)
 - Capped and invalid counts per participant
+- Drift rate per claim at risk, by category (Omitted per code satisfied held-out claim, False per post-run claim, Stale per unchanged pre-run claim)
 
 Stated cutoffs are pre-training dates so the Aug 1 buffer reduces, but does not eliminate the post-training contamination risk. Judge is only a single model, agreement is measured, but not guaranteed.
+
+All hand-labeling and held-out claim edits are done by a single rater (me), who also wrote the judge prompts.
